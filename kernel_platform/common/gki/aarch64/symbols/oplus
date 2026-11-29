@@ -686,3 +686,4 @@
   __tracepoint_android_vh_lock_task_fork
   __tracepoint_android_vh_lock_task_exit
   isolate_folio
+  shmem_file

@@ -65,6 +65,11 @@ jobs:
           set -eux
           bash tools/ci/fetch-devicetree.sh kernel_platform
 
+      - name: Restore manifest symlinks
+        run: |
+          set -eux
+          bash tools/ci/restore-symlinks.sh .
+
       - name: Prepare ephemeral signing module
         run: bash tools/ci/make-signing-repo.sh
 

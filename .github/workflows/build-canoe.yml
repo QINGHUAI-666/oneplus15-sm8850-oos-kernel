@@ -60,6 +60,11 @@ jobs:
           bash tools/ci/fetch-prebuilts.sh kernel_platform
           df -h
 
+      - name: Fetch Oplus devicetree
+        run: |
+          set -eux
+          bash tools/ci/fetch-devicetree.sh kernel_platform
+
       - name: Prepare ephemeral signing module
         run: bash tools/ci/make-signing-repo.sh
 

@@ -8,6 +8,8 @@ on:
       - ".github/workflows/build-canoe.yml"
       - "tools/ci/**"
       - "tools/hmbird-hotfix/**"
+      - "kernel_platform/common/**"
+      - "kernel_platform/oplus/**"
 
 concurrency:
   group: build-canoe-${{ github.ref }}

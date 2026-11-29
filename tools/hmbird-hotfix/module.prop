@@ -1,0 +1,6 @@
+id=hmbird-btf-hotfix
+name=Hmbird BTF Hotfix (project kernel)
+version=1.0.0
+versionCode=1
+author=local
+description=Replace the stock oplus_bsp_sched_ext.ko with a BTF-matched rebuild so Oplus Hmbird (风驰) can attach on the project 6.12.119 kernel.

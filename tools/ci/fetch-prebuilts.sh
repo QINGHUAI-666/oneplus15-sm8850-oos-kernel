@@ -36,6 +36,8 @@ clone_at https://git.codelinaro.org/clo/la/kernelplatform/prebuilts-master/clang
     e6e84a60b1b4b68ee7de5a66fa63fc95fe9fe131 "$KP/prebuilts/clang/host/linux-x86"
 clone_at https://git.codelinaro.org/clo/la/kernelplatform/prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8 \
     92f8fa6897cf88a2fe857287682a089e9b53dca5 "$KP/prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8"
+clone_at https://android.googlesource.com/platform/prebuilts/rust \
+    4c613cfb8c5ca9689614fb2110bfd03a2a2f641a "$KP/prebuilts/rust"
 
 # Linkfiles that repo(1) would normally create from the manifest.
 mkdir -p "$KP/build/prebuilts"

@@ -90,6 +90,16 @@ jobs:
             --repository_cache="$HOME/.cache/bazel-repo" \
             //soc-repo:canoe_perf_dist
 
+      - name: Build hmbird module
+        continue-on-error: true
+        run: |
+          set -eux
+          cd kernel_platform
+          tools/bazel build \
+            --override_module=oneplus15_signing="$HOME/.config/oneplus15-kernel/signing-v1" \
+            --repository_cache="$HOME/.cache/bazel-repo" \
+            //vendor/oplus/kernel/cpu:oplus_bsp_sched_ext
+
       - name: Collect artifacts
         if: always()
         run: |

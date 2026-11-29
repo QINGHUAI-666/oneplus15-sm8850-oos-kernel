@@ -1,0 +1,106 @@
+name: build-canoe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [hmbird-hotfix]
+    paths:
+      - ".github/workflows/build-canoe.yml"
+      - "tools/ci/**"
+      - "tools/hmbird-hotfix/**"
+
+concurrency:
+  group: build-canoe-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Environment info
+        run: |
+          set -eux
+          uname -a
+          nproc
+          free -h
+          df -h
+
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          swap-storage: true
+
+      - name: Install build dependencies
+        run: |
+          set -eux
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential flex bison libssl-dev libelf-dev bc lz4 zstd \
+            cpio rsync zip unzip python3-pip ca-certificates curl git \
+            openjdk-17-jdk-headless
+
+      - name: Fetch prebuilts
+        run: |
+          set -eux
+          df -h
+          bash tools/ci/fetch-prebuilts.sh kernel_platform
+          df -h
+
+      - name: Prepare ephemeral signing module
+        run: bash tools/ci/make-signing-repo.sh
+
+      - name: Build canoe perf dist
+        run: |
+          set -eux
+          cd kernel_platform
+          ln -sfn ../build/kernel/kleaf/bazel.origin.sh tools/bazel.origin.sh
+          tools/bazel build \
+            --override_module=oneplus15_signing="$HOME/.config/oneplus15-kernel/signing-v1" \
+            --repository_cache="$HOME/.cache/bazel-repo" \
+            //soc-repo:canoe_perf_dist
+
+      - name: Collect artifacts
+        if: always()
+        run: |
+          set -eux
+          mkdir -p artifacts
+          cd kernel_platform
+          find bazel-bin -type f \( \
+              -name 'boot.img' -o \
+              -name 'vendor_boot.img' -o \
+              -name 'vendor_dlkm.img' -o \
+              -name 'system_dlkm.img' -o \
+              -name 'oplus_bsp_sched_ext.ko' -o \
+              -name 'kernel.release' \) -print > /tmp/artifacts.txt || true
+          cat /tmp/artifacts.txt || true
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            cp --parents "$f" ../artifacts/
+          done < /tmp/artifacts.txt
+          if [ -f bazel-bin/common/kernel_aarch64/include/config/kernel.release ]; then
+            echo "kernel_release=$(cat bazel-bin/common/kernel_aarch64/include/config/kernel.release)" \
+              >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canoe-build-${{ github.run_id }}
+          path: artifacts
+          if-no-files-found: warn
+          retention-days: 7

@@ -96,17 +96,24 @@ jobs:
           set -eux
           mkdir -p artifacts
           cd kernel_platform
-          find bazel-bin -type f \( \
+          # bazel-bin is a symlink; find must follow it (-L)
+          find -L bazel-bin -type f \( \
               -name 'boot.img' -o \
               -name 'vendor_boot.img' -o \
               -name 'vendor_dlkm.img' -o \
               -name 'system_dlkm.img' -o \
+              -name 'dtbo.img' -o \
+              -name 'vbmeta.img' -o \
               -name 'oplus_bsp_sched_ext.ko' -o \
+              -name 'Image' -o \
+              -name 'Module.symvers' -o \
               -name 'kernel.release' \) -print > /tmp/artifacts.txt || true
+          sort -u /tmp/artifacts.txt -o /tmp/artifacts.txt || true
           cat /tmp/artifacts.txt || true
+          echo "artifact_files=$(wc -l < /tmp/artifacts.txt)" >> "$GITHUB_STEP_SUMMARY"
           while IFS= read -r f; do
             [ -n "$f" ] || continue
-            cp --parents "$f" ../artifacts/
+            cp -L --parents "$f" ../artifacts/
           done < /tmp/artifacts.txt
           if [ -f bazel-bin/common/kernel_aarch64/include/config/kernel.release ]; then
             echo "kernel_release=$(cat bazel-bin/common/kernel_aarch64/include/config/kernel.release)" \

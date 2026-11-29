@@ -48,7 +48,9 @@ genrule(
 )
 EOF
 
-# The snapshot references a .201 stock trusted cert that was never committed.
+# The real .201 stock trusted cert is extracted from the stock firmware boot.img
+# and committed at kernel_platform/common/certs/. The fallback below only runs
+# if that file is missing (e.g. an older snapshot).
 # Provide one so certs/x509_certificate_list can be generated; module signature
 # enforcement is off (CONFIG_MODULE_SIG_FORCE is not set).
 if [ -d kernel_platform/common/certs ]; then
